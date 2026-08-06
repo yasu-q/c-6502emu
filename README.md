@@ -1,0 +1,60 @@
+# c-6502emu
+A simple 6502 emulator implemented purely in C. Created as an educational project.
+
+> Built for Linux and tested on Ubuntu 24.04.04 WSL2
+
+## Overview
+c-6502emu is a simple (*mostly) instruction-accurate 6502 emulator that lets you step through 6502 programs and visualize the CPU's state and memory contents. Only the official 56 instructions are implemented. The emulator continues execution until a BRK instruction is called. If a program has no BRK instruction, the emulator will execute indefinitely. 
+
+In the programs folder, a sample program fib13.bin is provided. It computes the 13th fibonacci number and stores the result in the X register.
+
+![thumbnail.png](images/thumbnail.png)
+
+*The emulator does not support decimal mode arithmetic
+
+## Building and Running
+Requires `gcc` and `make`
+### 1. Clone the repository
+```bash
+git clone <repository-url>
+```
+### 2. Build the project using the provided Makefile
+```bash
+make
+```
+### 3. Run the emulator. 
+```bash
+./bin/execution.out <program-to-execute>
+```
+
+### Assembling programs
+This emulator loads programs at `0x8000` in memory. To ensure assemblers generate correct binaries, use the `ORG` directive with `$8000`.
+
+## Project Structure
+
+``` bash
+├── Makefile
+├── README.md
+├── bin                 # compiled binaries
+├── include
+│   ├── cpu.h           
+│   ├── execution.h
+│   └── memory.h        
+├── programs
+│   ├── fib13.bin       # sample 6502 program
+├── src
+│   ├── cpu.c           # main 6502 logic
+│   ├── execution.c     # emulator interface and exeuction
+│   └── memory.c        # global memory interface
+```
+
+
+## Credits
+[NES Emulator Part #2: The CPU (6502 Implementation)](https://youtu.be/8XmxKPJDGU0?si=rn4M7bn3G-WCOGdT) by javidx9
+- Much of the addressing mode logic was referenced from this video
+
+[fake6502](https://github.com/ivop/fake6502) by ivop
+- Opcode lookup tables
+
+[Stompy](https://www.alveussanctuary.org/ambassadors/stompy)
+- Thumbnail model

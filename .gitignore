@@ -8,3 +8,6 @@
 # SST Tests
 /65x02/
 test/log/
+
+# Klaus Dormann functional tests
+/6502_65C02_functional_tests/

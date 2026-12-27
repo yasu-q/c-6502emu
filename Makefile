@@ -47,6 +47,14 @@ $(BIN_DIR)/sst.o: $(TEST_DIR)/sst.c $(TEST_DIR)/sst.h $(INCLUDE_DIR)/cpu.h $(INC
 $(BIN_DIR)/sst.out: $(BIN_DIR)/sst.o $(BIN_DIR)/cpu.o $(BIN_DIR)/memory.o
 	$(CC) $(BIN_DIR)/sst.o $(BIN_DIR)/cpu.o $(BIN_DIR)/memory.o -o $(BIN_DIR)/sst.out -lcjson 
 
+# functional.o
+$(BIN_DIR)/functional.o: $(TEST_DIR)/functional.c $(INCLUDE_DIR)/cpu.h $(INCLUDE_DIR)/memory.h | $(BIN_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $(TEST_DIR)/functional.c -o $(BIN_DIR)/functional.o
+
+# functional.out
+$(BIN_DIR)/functional.out: $(BIN_DIR)/functional.o $(BIN_DIR)/cpu.o $(BIN_DIR)/memory.o
+	$(CC) $(BIN_DIR)/functional.o $(BIN_DIR)/cpu.o $(BIN_DIR)/memory.o -o $(BIN_DIR)/functional.out
+
 
 # remove all .o and .out files in bin
 clean:

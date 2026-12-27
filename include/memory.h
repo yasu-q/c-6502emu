@@ -2,6 +2,7 @@
 #define MEMORY_H
 
 #include <stdint.h>
+#include <stddef.h>
 
 #define MAX_ADDR (UINT16_MAX + 1)
 #define MAX_BYTES MAX_ADDR
@@ -22,5 +23,10 @@
 uint8_t readmemory(uint16_t addr);
 void writememory(uint16_t addr, uint8_t val);
 int loadmemory(const char *file_name);
+
+// For sst tests
+uint8_t* cpy_mem(void);
+void zero_mem(void);
+void fill_mem(uint8_t *buf, size_t size);
 
 #endif

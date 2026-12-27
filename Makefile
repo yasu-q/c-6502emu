@@ -37,6 +37,17 @@ $(BIN_DIR)/execution.o: $(SRC_DIR)/execution.c $(INCLUDE_DIR)/cpu.h $(INCLUDE_DI
 $(BIN_DIR)/execution.out: $(BIN_DIR)/execution.o $(BIN_DIR)/cpu.o $(BIN_DIR)/memory.o
 	$(CC) $(BIN_DIR)/execution.o $(BIN_DIR)/cpu.o $(BIN_DIR)/memory.o -o $(BIN_DIR)/execution.out
 
+# =---------- TEST ----------=
+
+# sst.o
+$(BIN_DIR)/sst.o: $(TEST_DIR)/sst.c $(TEST_DIR)/sst.h $(INCLUDE_DIR)/cpu.h $(INCLUDE_DIR)/memory.h | $(BIN_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $(TEST_DIR)/sst.c -o $(BIN_DIR)/sst.o
+
+# sst.out | -lcjson is the linker flag for cjson
+$(BIN_DIR)/sst.out: $(BIN_DIR)/sst.o $(BIN_DIR)/cpu.o $(BIN_DIR)/memory.o
+	$(CC) $(BIN_DIR)/sst.o $(BIN_DIR)/cpu.o $(BIN_DIR)/memory.o -o $(BIN_DIR)/sst.out -lcjson 
+
+
 # remove all .o and .out files in bin
 clean:
 	@rm -f $(BIN_DIR)/*.o $(BIN_DIR)/*.out $(BIN_DIR)/main

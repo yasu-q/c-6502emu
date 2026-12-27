@@ -6,4 +6,5 @@
 *.out
 
 # SST Tests
-65x02/
+/65x02/
+test/log/

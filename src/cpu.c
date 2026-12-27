@@ -422,24 +422,22 @@ void adc(CPU *cpu) {
 }
 
 void sbc(CPU *cpu) {
-    uint16_t temp = 0;
+    uint16_t value = 0;
     uint16_t sum = 0;
     uint8_t result = 0;
 
     fetchval(cpu);
 
-    temp = (uint16_t)cpu->fetched ^ 0x00FF; // invert bottom 8 bits
+    value = (uint16_t)cpu->fetched ^ 0x00FF; // invert bottom 8 bits
 
-    sum = (uint16_t)cpu->AC + temp + (uint16_t)cpu->C;
+    sum = (uint16_t)cpu->AC + value + (uint16_t)cpu->C;
     result = (uint8_t)sum;
 
     setC(cpu, sum > 0xFF);
     setZ(cpu, result == 0);
     setN(cpu, result & (1 << 7));
 
-    setV(cpu,
-        ((~((uint16_t)cpu->AC ^ (uint16_t)cpu->fetched) &
-          ((uint16_t)cpu->AC ^ (uint16_t)result) & 0x0080)) != 0);
+    setV(cpu, (sum ^ (uint16_t)cpu->AC) & (sum ^ value) & 0x0080);
 
     cpu->AC = result;
 }
@@ -614,7 +612,7 @@ void ror(CPU *cpu) {
 
     shifted = (uint16_t)cpu->fetched >> 1 | (cpu->C << 7);
     
-    setC(cpu, shifted & 0x0001); 
+    setC(cpu, cpu->fetched & 0x0001); 
     setZ(cpu, (shifted & 0x00FF) == 0);
     setN(cpu, shifted & (1 << 7));
 
@@ -728,7 +726,12 @@ void sei(CPU *cpu) {
 
 // System functions
 void brk(CPU *cpu) {
-    cpu->I = 1;
+    // "Notably, the return address that is pushed to the stack skips the 
+    // byte after the BRK opcode. For this reason, BRK is often considered 
+    // a 2-byte instruction with an unused immediate"
+    // https://www.nesdev.org/wiki/Instruction_reference#BRK
+    cpu->PC += 1;
+
     uint8_t status_reg =  
         (cpu->N << 7) |
         (cpu->V << 6) | 
@@ -747,6 +750,9 @@ void brk(CPU *cpu) {
     // Write status flag into stack
     writememory(cpu->SP + STACK_OFFSET, status_reg);
     cpu->SP -= 1;
+
+    // Set to 1 after the old status flag is pushed onto the stack
+    cpu->I = 1;
 
     // Load IRQ interrupt vector at FFFE FFFF into the PC
     cpu->PC = (uint16_t)readmemory(IRQ_VEC_0) 
@@ -828,7 +834,6 @@ void reset(CPU *cpu) {
 }
 
 void nmi(CPU *cpu) {
-    cpu->I = 1;
     uint8_t status_reg =  
         (cpu->N << 7) |
         (cpu->V << 6) | 
@@ -851,6 +856,9 @@ void nmi(CPU *cpu) {
     writememory(cpu->SP + STACK_OFFSET, status_reg);
     cpu->SP -= 1;
 
+    // Set I = 1 after status pushed onto stack
+    cpu->I = 1;
+
     // Write from NMI vector to program counter
     cpu->abs_addr = NMI_VEC_0;
     lowbyte = readmemory(NMI_VEC_0);
@@ -859,8 +867,7 @@ void nmi(CPU *cpu) {
 }
 
 void irq(CPU *cpu) {
-    if (cpu->I) {
-            cpu->I = 1;
+    if (!cpu->I) {
         uint8_t status_reg =  
             (cpu->N << 7) |
             (cpu->V << 6) | 
@@ -882,6 +889,9 @@ void irq(CPU *cpu) {
         // Write status register to stack
         writememory(cpu->SP + STACK_OFFSET, status_reg);
         cpu->SP -= 1;
+
+        // Set I = 1 after status pushed onto stack
+        cpu->I = 1;
 
         // Write from NMI vector to program counter
         cpu->abs_addr = IRQ_VEC_0;

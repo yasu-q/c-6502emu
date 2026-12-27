@@ -46,7 +46,26 @@ This emulator loads programs at `0x8000` in memory. To ensure assemblers generat
 │   ├── cpu.c           # main 6502 logic
 │   ├── execution.c     # emulator interface and exeuction
 │   └── memory.c        # global memory interface
+├── test
+│   ├── sst.c           # test setup
+│   └── sst.h           # test header
 ```
+
+## Verification
+
+Single step tests ran against [nes6502 single step tests](https://github.com/SingleStepTests/65x02). Non-official instructions were skipped. Running tests requires [cJSON](https://github.com/davegamble/cjson) and [65x02](https://github.com/SingleStepTests/65x02). Clone 65x02 with
+```bash
+git clone --depth 1 https://github.com/SingleStepTests/65x02
+```
+To build the tests
+```bash
+make bin/sst.out
+```
+Then run
+```bash
+./bin/sst.out
+```
+Results are output to `test/log/results.log`. 
 
 
 ## Credits
